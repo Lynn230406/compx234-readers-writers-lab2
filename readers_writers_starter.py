@@ -23,6 +23,24 @@ import random
 import threading
 import time
 
+import threading
+
+
+class ReadersWritersMonitor:
+    """
+    A monitor-style class that controls access to one shared resource.
+    """
+
+    def __init__(self):
+        self.active_readers = 0
+        self.active_writers = 0
+        self.waiting_writers = 0
+        self.waiting_readers = 0
+
+        self.lock = threading.Lock()
+        self.ok_to_read = threading.Condition(self.lock)
+        self.ok_to_write = threading.Condition(self.lock)
+
 
 class ReadersWritersMonitor:
     """
