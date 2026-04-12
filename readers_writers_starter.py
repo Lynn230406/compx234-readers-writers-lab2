@@ -41,6 +41,23 @@ class ReadersWritersMonitor:
         self.ok_to_read = threading.Condition(self.lock)
         self.ok_to_write = threading.Condition(self.lock)
 
+    def request_read(self):
+        with self.lock:
+            self.waiting_readers += 1
+            while self.active_writers > 0 or self.waiting_writers > 0:
+                self.ok_to_read.wait()
+            self.waiting_readers -= 1
+            self.active_readers += 1
+
+    def release_read(self):
+        with self.lock:
+            self.active_readers -= 1
+            if self.active_readers == 0:
+                self.ok_to_write.notify()
+
+
+
+
 
 class ReadersWritersMonitor:
     """
