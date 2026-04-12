@@ -56,6 +56,24 @@ class ReadersWritersMonitor:
                 self.ok_to_write.notify()
 
 
+    def request_write(self):
+        with self.lock:
+            self.waiting_writers += 1
+            while self.active_readers > 0 or self.active_writers > 0:
+                self.ok_to_write.wait()
+            self.waiting_writers -= 1
+            self.active_writers = 1
+
+    def release_write(self):
+        with self.lock:
+            self.active_writers = 0
+            if self.waiting_readers > 0:
+                self.ok_to_read.notify_all()
+            else:
+                self.ok_to_write.notify()
+
+
+
 
 
 
